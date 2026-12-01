@@ -183,7 +183,7 @@ def home(version: str, good: Sequence[str], bad: Sequence[str], next_command: st
         Text(""),
         Text(NAME, style="bold", justify="center"),
         Text(TAGLINE, style="dim", justify="center"),
-        Text(f"tra {version}  by Bijective", style="dim", justify="center"),
+        Text(f"tra {version}  by Bijective Labs", style="dim", justify="center"),
         Text(""),
     )
     c.print(head)
