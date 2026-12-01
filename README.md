@@ -26,7 +26,7 @@
 <p align="center">
   <a href="https://www.bijectivelabs.dev/bitra"><img alt="Website" src="https://img.shields.io/badge/web-bijectivelabs.dev%2Fbitra-1d2a3d?style=flat-square"></a>
   <a href="https://bijectivelabs.github.io/bitra/"><img alt="Documentation" src="https://img.shields.io/badge/docs-bijectivelabs.github.io%2Fbitra-1f6feb?style=flat-square"></a>
-  <a href="https://www.bijectivelabs.dev/insights"><img alt="Insights" src="https://img.shields.io/badge/insights-bijectivelabs.dev%2Finsights-6f42c1?style=flat-square"></a>
+  <a href="https://bijectivelabs.dev/blog"><img alt="Blog" src="https://img.shields.io/badge/blog-bijectivelabs.dev%2Fblog-6f42c1?style=flat-square"></a>
   <a href="https://github.com/BijectiveLabs/bitra/blob/master/CHANGELOG.md"><img alt="Changelog" src="https://img.shields.io/badge/changelog-CHANGELOG.md-E05735?style=flat-square"></a>
   <a href="https://github.com/BijectiveLabs/bitra/blob/master/SECURITY.md"><img alt="Security policy" src="https://img.shields.io/badge/security-policy-2ea44f?style=flat-square"></a>
 </p>
@@ -691,4 +691,8 @@ of those gates, which is why they can propose but never size, price or send.
 
 MIT. See [LICENSE](https://github.com/BijectiveLabs/bitra/blob/master/LICENSE); [NOTICE](https://github.com/BijectiveLabs/bitra/blob/master/NOTICE) lists the third-party software this package builds on.
 
-Built by [Bijective Labs](https://www.bijectivelabs.dev).
+Copyright (c) 2026 Bijective Labs. Built by [Bijective Labs](https://www.bijectivelabs.dev).
+
+<p align="center">
+  <a href="https://www.bijectivelabs.dev"><img src="assets/bijectivelabs.svg" alt="Bijective Labs" width="240"></a>
+</p>
