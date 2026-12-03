@@ -13,7 +13,8 @@ error. `--json` gives machine-readable output and `--plain` gives text instead o
 
 | Command | What it does |
 |---|---|
-| `tra` | opens the console |
+| `tra` | opens the interactive CLI console |
+| `tra web` | starts the localhost-only (`127.0.0.1`) web workstation (`--port`, `--host`) |
 | `tra init my-desk --profile autonomous` | a desk wired as the core for the agents; every experiment written off, commented |
 | `tra check` | every setting read against the others, with what to fix |
 | `tra keys --probe` | proves every key works, the exchange's included once its keys are set; no key is printed, no prompt or order sent |
@@ -28,8 +29,8 @@ error. `--json` gives machine-readable output and `--plain` gives text instead o
 
 | Command | What it does |
 |---|---|
-| `tra run` | one autonomous cycle |
-| `tra run --every 15m --cycles 12` | twelve scheduled passes: the first now, then one on every fifteenth minute of the clock |
+| `tra run` | one autonomous cycle (`--web` starts the localhost workstation even for a single pass) |
+| `tra run --every 15m --cycles 12` | twelve scheduled passes: the first now, then one on every fifteenth minute of the clock (auto-starts `tra web` unless `--no-web`) |
 | `tra run --now` | ask the roster even if the trigger would have held a quiet market |
 | `tra watch --every 5s` | a read-only view of a running desk |
 | `tra audit` | both auditors over the records; nothing is applied |
@@ -38,7 +39,7 @@ error. `--json` gives machine-readable output and `--plain` gives text instead o
 | `tra hindsight` | what the trades each gate refused would have done, beside the ones it let through |
 | `tra arena --instruments BTCUSDT,ETHUSDT --from 2025-07-01 --to 2025-09-30 --spread-bps 1 --slippage-bps 0` | every row replayed over the market archive and settled the same way ([The arena](/opensource/arena)) |
 | `tra sizing` | what the desk's own round trips support: the Kelly ceiling, the drawdown ahead, the excursions; changes nothing |
-| `tra backtest`, `tra paper`, `tra live` | replay, paper, canary |
+| `tra backtest`, `tra paper`, `tra live` | replay, paper, canary (`paper` and `live` auto-start `tra web` unless `--no-web` is passed) |
 
 ## Data
 

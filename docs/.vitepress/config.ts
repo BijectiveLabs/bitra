@@ -44,6 +44,7 @@ const sidebar = [
       { text: 'Introduction', link: '/opensource/' },
       { text: 'Quick start', link: '/opensource/quick-start' },
       { text: 'What you see', link: '/opensource/what-you-see' },
+      { text: 'The web workstation', link: '/opensource/web-console' },
       { text: 'Why it is built this way', link: '/opensource/why' }
     ]
   },

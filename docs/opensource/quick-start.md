@@ -11,11 +11,11 @@ change anything; the table under step 6 says what those defaults are.
 **1. Install.** You need Python 3.11 or newer. [uv](https://docs.astral.sh/uv/) is the quickest way:
 
 ```bash
-uv tool install 'bitra[ccxt,openai,anthropic,google,data]'
+uv tool install 'bitra[ccxt,openai,anthropic,google,data,web]'
 ```
 
-That brings every model provider and every exchange in. Without uv, run
-`pip install 'bitra[ccxt,openai,anthropic,google,data]'` inside a virtual
+That brings every model provider, every exchange, data tools, and the localhost web workstation in. Without uv, run
+`pip install 'bitra[ccxt,openai,anthropic,google,data,web]'` inside a virtual
 environment. To move to the newest release later:
 
 ```bash
@@ -74,8 +74,12 @@ ready to run `tra run`
 ```
 
 **5. Run.** `tra run` decides once on live market data, in the sandbox: nothing leaves your
-machine. `tra run --every 15m` keeps deciding, once per fifteen-minute bar, on the clock. Or type
-`tra` on its own for the console, which takes the same commands.
+machine. `tra run --every 15m` keeps deciding, once per fifteen-minute bar, on the clock (the
+autonomous desk defaults to 15m and the rule desk to 1d rather than scalping, because shorter
+horizons were measured to have zero net edge after spread and fees). Type `tra` on its own for the
+interactive CLI console, or `tra web` to open [The web workstation](/opensource/web-console) in your
+browser (which also starts automatically during `tra run --every`, `tra paper`, and `tra live`
+unless `--no-web` is passed).
 
 ```bash
 tra run
