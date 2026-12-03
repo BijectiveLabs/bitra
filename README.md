@@ -196,7 +196,7 @@ That brings every model provider, every exchange, data tools, and the localhost 
 environment. To move to the newest release later:
 
 ```bash
-uv tool upgrade bitra      # or: pip install -U 'bitra[ccxt,anthropic,openai,google,data]'
+uv tool upgrade bitra      # or: pip install -U 'bitra[ccxt,anthropic,openai,google,data,web]'
 tra --version
 ```
 
@@ -244,12 +244,12 @@ after spread and fees in the arena). Type `tra` on its own for the interactive C
 `tra web` for the localhost browser workstation (which also starts automatically when you run
 `tra run --every`, `tra paper`, or `tra live` unless `--no-web` is passed).
 
-**5. When you want venue execution.** Make the desk for
-that exchange from the start, and the rest is three commands:
+**5. When you want venue execution.** Make the desk for that exchange from the start (and set
+your exchange keys either in **Key Vault** via `tra web` or manually in `.env`):
 
 ```bash
 tra init my-desk --profile rule --venue bitget
-cd my-desk                       # put the exchange's keys in .env
+cd my-desk                       # set exchange keys in .env or via `tra web` Key Vault
 tra keys --probe --prepare       # validates the account and prepares the venue settings
 tra mandate --sign "Your Name" --venue-mode
 tra check
