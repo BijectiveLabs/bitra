@@ -26,7 +26,7 @@
 <p align="center">
   <a href="https://www.bijectivelabs.dev/bitra"><img alt="Website" src="https://img.shields.io/badge/web-bijectivelabs.dev%2Fbitra-1d2a3d?style=flat-square"></a>
   <a href="https://bijectivelabs.github.io/bitra/"><img alt="Documentation" src="https://img.shields.io/badge/docs-bijectivelabs.github.io%2Fbitra-1f6feb?style=flat-square"></a>
-  <a href="https://www.bijectivelabs.dev/insights"><img alt="Insights" src="https://img.shields.io/badge/insights-bijectivelabs.dev%2Finsights-6f42c1?style=flat-square"></a>
+  <a href="https://bijectivelabs.dev/blog"><img alt="Blog" src="https://img.shields.io/badge/blog-bijectivelabs.dev%2Fblog-6f42c1?style=flat-square"></a>
   <a href="https://github.com/BijectiveLabs/bitra/blob/master/CHANGELOG.md"><img alt="Changelog" src="https://img.shields.io/badge/changelog-CHANGELOG.md-E05735?style=flat-square"></a>
   <a href="https://github.com/BijectiveLabs/bitra/blob/master/SECURITY.md"><img alt="Security policy" src="https://img.shields.io/badge/security-policy-2ea44f?style=flat-square"></a>
 </p>
@@ -188,15 +188,15 @@ A few minutes. The rule desk needs no model key.
 **1. Install.** You need Python 3.11 or newer. [uv](https://docs.astral.sh/uv/) is the quickest way:
 
 ```bash
-uv tool install 'bitra[ccxt,anthropic,openai,google,data]'
+uv tool install 'bitra[ccxt,anthropic,openai,google,data,web]'
 ```
 
-That brings every model provider and every exchange in. Without uv, run
-`pip install 'bitra[ccxt,anthropic,openai,google,data]'` inside a virtual
+That brings every model provider, every exchange, data tools, and the localhost web workstation in. Without uv, run
+`pip install 'bitra[ccxt,anthropic,openai,google,data,web]'` inside a virtual
 environment. To move to the newest release later:
 
 ```bash
-uv tool upgrade bitra      # or: pip install -U 'bitra[ccxt,anthropic,openai,google,data]'
+uv tool upgrade bitra      # or: pip install -U 'bitra[ccxt,anthropic,openai,google,data,web]'
 tra --version
 ```
 
@@ -221,24 +221,35 @@ cd my-desk
 
 Add `--venue okx` (or any ccxt id) to trade somewhere other than Bybit.
 
-**3. Declare what you measured, or add your key.** A rule desk refuses to load until
-`[strategy].edge_bps` holds the rule's mean net per trade from your own `tra arena` run. An agent
-desk needs its model key: `cp .env.example .env`, then set it. Every command reads the `.env` next to
-`strategy.toml` on its own.
+**3. Configure keys and settings (Web Workstation or CLI).**
 
-**4. Check.** `tra check` reads every setting against the others and names the one thing to fix
-next. A desk that is ready ends with `ready to run `tra run``.
+- **From the browser:** Run `tra web` inside `my-desk` and open the printed `http://127.0.0.1:8420/?token=...`
+  URL. Use **Key Vault** to add any LLM provider key (including `TypeSafe AI`) or exchange key
+  (`BYBIT [TRA]`, `BINANCE [TRA]`, and any supported `ccxt` venue), edit and validate
+  `strategy.toml` in **Config**, and start or stop **Paper Trading**, **Cycle Run (60s)**, or
+  **Live Canary** directly from the sidebar.
 
-**5. Run.** `tra run` decides once on live market data, in the sandbox: nothing leaves your
-machine. `tra run --every 1d` keeps deciding, once a day at the daily close. Or type `tra` on its
-own for the console, which takes the same commands.
+<p align="center">
+  <img src="assets/web-workstation.png" alt="TRA localhost web workstation">
+</p>
 
-**6. When you want venue execution.** Make the desk for
-that exchange from the start, and the rest is three commands:
+- **From the CLI:** A rule desk requires `[strategy].edge_bps` from your own `tra arena` run. An
+  agent desk reads its model key from `.env` beside `strategy.toml`: `cp .env.example .env`, set
+  your key, and verify with `tra check` (which ends with `ready to run `tra run``).
+
+**4. Run.** `tra run` decides once on live market data, in the sandbox: nothing leaves your
+machine. `tra run --every 1d` keeps deciding, once a day at the daily close (the default rule
+desk is daily rather than scalping, because shorter horizons were measured to have zero net edge
+after spread and fees in the arena). Type `tra` on its own for the interactive CLI console, or
+`tra web` for the localhost browser workstation (which also starts automatically when you run
+`tra run --every`, `tra paper`, or `tra live` unless `--no-web` is passed).
+
+**5. When you want venue execution.** Make the desk for that exchange from the start (and set
+your exchange keys either in **Key Vault** via `tra web` or manually in `.env`):
 
 ```bash
 tra init my-desk --profile rule --venue bitget
-cd my-desk                       # put the exchange's keys in .env
+cd my-desk                       # set exchange keys in .env or via `tra web` Key Vault
 tra keys --probe --prepare       # validates the account and prepares the venue settings
 tra mandate --sign "Your Name" --venue-mode
 tra check
@@ -518,16 +529,24 @@ way the cost gate prices the fee of the channel you chose.
 
 ## Watching a desk, and what is kept
 
-The console runs commands in its own process, so closing it ends what it was running. A desk that
-should keep running belongs under a supervisor (systemd, a service manager, `tmux`), and then you
-look at it from anywhere with:
+The interactive CLI console runs commands in its own foreground process, so closing it ends what it
+was running. For persistent runs on a server or VPS, run under a supervisor (`systemd`, `tmux`) or
+start the runner from `tra web`, which launches trading as a detached daemon (`runs/.tra-runner.lock`
+and `runs/runner.log`) that keeps running even if you close the browser or restart `tra web`.
+You can inspect any running desk from a terminal at any time with:
 
 ```bash
 tra watch --every 5s       # a read-only view built from the records the desk writes
 ```
 
 `tra watch` opens no connection, holds no key and takes no lock, so opening and closing it does
-nothing to the desk.
+nothing to the desk, and it reports whether a detached runner daemon is active.
+
+For a visual localhost workstation (`127.0.0.1` only), run `tra web` (or open the `dashboard:` URL
+printed automatically by `tra run --every`, `tra paper`, and `tra live`). See
+[The web workstation](https://bijectivelabs.github.io/bitra/opensource/web-console) for a
+step-by-step guide to the Workstation, Portfolio, Agents, Telemetry, Config, Key Vault, and Audit
+views.
 
 What is kept, and where:
 
@@ -551,7 +570,8 @@ error. `--json` gives machine-readable output and `--plain` gives text instead o
 
 | Command | What it does |
 |---|---|
-| `tra` | opens the console |
+| `tra` | opens the interactive CLI console |
+| `tra web` | starts the localhost-only (`127.0.0.1`) web workstation for the desk |
 | `tra init my-desk --profile rule` | a desk whose one decision is the example daily rule, with no model |
 | `tra init my-desk --profile autonomous` | a desk wired as the core for the agents; every experiment written off, commented |
 | `tra check` | every setting read against the others, with what to fix |
@@ -573,7 +593,7 @@ error. `--json` gives machine-readable output and `--plain` gives text instead o
 | `tra audit` | both auditors over the records; nothing is applied |
 | `tra arena --instruments BTCUSDT,ETHUSDT --from 2025-07-01 --to 2025-09-30 --spread-bps 1 --slippage-bps 0` | every policy replayed over the archive, settled net of costs, beside baselines and a random null |
 | `tra arena --tape klines --interval 1d --hold-bars 6 --rows strategies/momentum_long.py:MomentumLong,random ...` | your rule replayed over years of hour candles, the same call `tra run` makes |
-| `tra backtest`, `tra paper`, `tra live` | replay, paper, canary |
+| `tra backtest`, `tra paper`, `tra live` | replay, paper, canary (`paper` and `live` auto-start `tra web` unless `--no-web` is passed) |
 
 **Data**
 
@@ -691,4 +711,10 @@ of those gates, which is why they can propose but never size, price or send.
 
 MIT. See [LICENSE](https://github.com/BijectiveLabs/bitra/blob/master/LICENSE); [NOTICE](https://github.com/BijectiveLabs/bitra/blob/master/NOTICE) lists the third-party software this package builds on.
 
-Built by [Bijective Labs](https://www.bijectivelabs.dev).
+Copyright (c) 2026 Bijective Labs.
+
+<br>
+
+<p align="center">
+  <a href="https://www.bijectivelabs.dev"><img src="assets/bijectivelabs.svg" alt="Bijective Labs" width="100%"></a>
+</p>

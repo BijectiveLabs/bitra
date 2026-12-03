@@ -88,6 +88,7 @@ from trading_research_agents.cli.venue_commands import (
     watch_desk,
 )
 from trading_research_agents.cli.venue_info import show_venues
+from trading_research_agents.cli.web_command import web_command
 from trading_research_agents.data import (
     ArchiveError,
     ArchiveFormatError,
@@ -122,6 +123,7 @@ from trading_research_agents.trading.feeds import UnknownFeedError
 from trading_research_agents.trading.venues import (
     UnknownLiveVenueError,
 )
+from trading_research_agents.web.contracts import WebError
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -235,6 +237,7 @@ def _dispatch(handler: Callable[[argparse.Namespace], int], args: argparse.Names
         SessionError,
         UnknownProviderError,
         ValidationError,
+        WebError,
         ImportError,
         OSError,
         ValueError,
@@ -323,6 +326,7 @@ HANDLERS = {
     ("ladder", "show"): ladder_show,
     ("ladder", "promote"): ladder_promote,
     ("ladder", "demote"): ladder_demote,
+    ("web", "web"): web_command,
 }
 
 

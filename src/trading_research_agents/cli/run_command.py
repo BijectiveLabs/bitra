@@ -92,7 +92,25 @@ def run_cycle_command(args: argparse.Namespace) -> int:
             kill_switch=cfg.kill_switch,
         )
     )
-    return _DeskRun(desk, cycle_cfg, schedule, spine, audits).run()
+    from trading_research_agents.web import DEFAULT_WEB_PORT, EmbeddedWebServer, RunnerMode
+
+    web_enabled = (
+        not bool(getattr(args, "no_web", False))
+        and not bool(args.json)
+        and (args.every is not None or bool(getattr(args, "web", False)))
+    )
+    web_port = int(getattr(args, "web_port", DEFAULT_WEB_PORT) or DEFAULT_WEB_PORT)
+    with EmbeddedWebServer(
+        desk.beside,
+        desk.out,
+        port=web_port,
+        mode=RunnerMode.RUN,
+        enabled=web_enabled,
+    ) as web:
+        if web.session is not None:
+            sys.stdout.write(f"dashboard: {web.session.url}\n")
+            sys.stdout.flush()
+        return _DeskRun(desk, cycle_cfg, schedule, spine, audits).run()
 
 
 @dataclass

@@ -98,13 +98,15 @@ inputs. `tra runs prune --keep 90d` shows what old cycle directories would be re
 
 ## Watching a desk you are not running
 
-The console runs commands in its own process, so closing it ends what it was running. A desk that
-should keep running belongs under a supervisor (systemd, a service manager, `tmux`), and then you
-look at it from anywhere with:
+The interactive CLI console runs commands in its own foreground process, so closing it ends what it
+was running. A desk meant to keep running on a server or VPS belongs under a supervisor (`systemd`,
+`tmux`) or started from [The web workstation](/opensource/web-console) (`tra web`), which launches
+the runner as a detached daemon (`runs/.tra-runner.lock` and `runs/runner.log`). Look at it from
+any terminal at any time with:
 
 ```bash
 tra watch --every 5s       # a read-only view built from the records the desk writes
 ```
 
 `tra watch` opens no connection, holds no key and takes no lock, so opening and closing it does
-nothing to the desk.
+nothing to the desk, and it displays whether a detached runner daemon is currently active.

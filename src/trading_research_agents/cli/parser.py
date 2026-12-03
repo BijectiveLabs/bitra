@@ -35,6 +35,7 @@ from trading_research_agents.cli.parser_desk import (
     _add_universe,
     _add_venues,
     _add_watch,
+    _add_web,
 )
 from trading_research_agents.cli.record import add_record_command
 from trading_research_agents.cli.text import (
@@ -95,6 +96,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_mandate(top)
     _add_ladder(top)
     _add_ledger(top)
+    _add_web(top)
     return parser
 
 
@@ -329,6 +331,18 @@ def _add_trade(top: Any) -> None:
         cmd.add_argument("--max-reconnects", type=int, default=None)
         cmd.add_argument(
             "--feed", help="live feed plugin; defaults to the venue named in [run].venue_key"
+        )
+        cmd.add_argument(
+            "--no-web",
+            dest="no_web",
+            action="store_true",
+            help="do not start the localhost workstation during the session",
+        )
+        cmd.add_argument(
+            "--web-port",
+            type=int,
+            default=8420,
+            help="preferred localhost port for the workstation; default 8420",
         )
     for cmd in (paper_trade_cmd, paper_cmd):
         cmd.add_argument(

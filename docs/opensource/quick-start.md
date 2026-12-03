@@ -11,15 +11,15 @@ change anything; the table under step 6 says what those defaults are.
 **1. Install.** You need Python 3.11 or newer. [uv](https://docs.astral.sh/uv/) is the quickest way:
 
 ```bash
-uv tool install 'bitra[ccxt,openai,anthropic,google,data]'
+uv tool install 'bitra[ccxt,openai,anthropic,google,data,web]'
 ```
 
-That brings every model provider and every exchange in. Without uv, run
-`pip install 'bitra[ccxt,openai,anthropic,google,data]'` inside a virtual
+That brings every model provider, every exchange, data tools, and the localhost web workstation in. Without uv, run
+`pip install 'bitra[ccxt,openai,anthropic,google,data,web]'` inside a virtual
 environment. To move to the newest release later:
 
 ```bash
-uv tool upgrade bitra      # or: pip install -U 'bitra[ccxt,openai,anthropic,google,data]'
+uv tool upgrade bitra      # or: pip install -U 'bitra[ccxt,openai,anthropic,google,data,web]'
 tra --version
 ```
 
@@ -30,14 +30,14 @@ they are:
 
 ```bash
 uv tool uninstall trading-research-agents
-uv tool install 'bitra[ccxt,openai,anthropic,google,data]'
+uv tool install 'bitra[ccxt,openai,anthropic,google,data,web]'
 ```
 
 If an upgrade to 0.10.1 left you without `tra` (the old name was published then as a package that
 only depended on `bitra`, and `uv` removed the tool), the second line is all you need.
 
 In a virtual environment the same holds: `pip uninstall trading-research-agents`, then
-`pip install 'bitra[ccxt,openai,anthropic,google,data]'`. The two names hold the same files, so
+`pip install 'bitra[ccxt,openai,anthropic,google,data,web]'`. The two names hold the same files, so
 removing one after installing the other takes those files with it; if that has happened,
 `pip install --force-reinstall bitra` puts them back.
 
@@ -58,8 +58,18 @@ cd my-desk
 
 Add `--venue okx` (or any ccxt id) to trade somewhere other than Bybit.
 
-**3. Add your key.** Copy the example file and put your key in it. Every command reads the `.env`
-next to `strategy.toml` on its own.
+**3. Add your key and configure your desk (Web Workstation or CLI).**
+
+- **From the browser:** Run `tra web` inside `my-desk` and open the printed
+  `http://127.0.0.1:8420/?token=...` URL. Use **Key Vault** to enter any LLM provider key (including
+  `TypeSafe AI`) or exchange key (`BYBIT [TRA]`, `BINANCE [TRA]`, and other `ccxt` venues), edit
+  and validate `strategy.toml` in **Config**, and start or stop **Paper Trading**, **Cycle Run
+  (60s)**, or **Live Canary** from the sidebar.
+
+![TRA localhost web workstation](/images/web-workstation.png)
+
+- **From the CLI:** Copy `.env.example` to `.env` beside `strategy.toml` and set your key. Every
+  command reads `.env` on its own.
 
 ```bash
 cp .env.example .env        # then set GROQ_API_KEY=... in .env
@@ -74,20 +84,24 @@ ready to run `tra run`
 ```
 
 **5. Run.** `tra run` decides once on live market data, in the sandbox: nothing leaves your
-machine. `tra run --every 15m` keeps deciding, once per fifteen-minute bar, on the clock. Or type
-`tra` on its own for the console, which takes the same commands.
+machine. `tra run --every 15m` keeps deciding, once per fifteen-minute bar, on the clock (the
+autonomous desk defaults to 15m and the rule desk to 1d rather than scalping, because shorter
+horizons were measured to have zero net edge after spread and fees). Type `tra` on its own for the
+interactive CLI console, or `tra web` to open [The web workstation](/opensource/web-console) in your
+browser (which also starts automatically during `tra run --every`, `tra paper`, and `tra live`
+unless `--no-web` is passed).
 
 ```bash
 tra run
 tra run --every 15m
 ```
 
-**6. When you want venue execution.** Make the desk for
-that exchange from the start, and the rest is three commands:
+**6. When you want venue execution.** Make the desk for that exchange from the start (and set
+your exchange keys either in **Key Vault** via `tra web` or manually in `.env`):
 
 ```bash
 tra init my-desk --profile autonomous --agent groq --venue bitget
-cd my-desk                       # put the exchange's keys in .env beside your model key
+cd my-desk                       # set exchange keys in .env or via `tra web` Key Vault
 tra keys --probe --prepare       # validates the account and prepares the venue settings
 tra mandate --sign "Your Name" --venue-mode
 tra check
