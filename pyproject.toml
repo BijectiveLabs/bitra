@@ -37,6 +37,8 @@ dependencies = [
     "numpy>=1.26",
     "prompt-toolkit>=3.0",
     "rich>=13",
+    "starlette>=0.45",
+    "uvicorn>=0.34",
     # Windows ships no time zone database; the equity session is read in New York time.
     "tzdata>=2024.1; sys_platform == 'win32'",
 ]
@@ -79,10 +81,8 @@ openai = [
 shadow = [
     "ccxt>=4.5",
 ]
-web = [
-    "starlette>=0.45",
-    "uvicorn>=0.34",
-]
+# Kept as an empty extra for backwards compatibility now that web dependencies ship in core.
+web = []
 
 [dependency-groups]
 dev = [
