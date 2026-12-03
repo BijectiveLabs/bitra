@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>TRA Localhost Workstation</title>
+  <link rel="stylesheet" href="/static/workstation.css">
+  <script src="/static/vendor/lightweight-charts.js"></script>
+</head>
+<body>
+  <div id="workbench" class="workbench">
+    <aside class="sidebar">
+      <div class="brand-bar">
+        <div class="brand-left">
+          <img src="/static/bijective-icon-light.svg" alt="Bijective" class="brand-logo">
+          <span class="brand-title">TRA</span>
+        </div>
+        <button id="toggle-sidebar" class="icon-toggle" title="Expand / Collapse Sidebar">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="2" width="12" height="12"/><line x1="6" y1="2" x2="6" y2="14"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="nav-list" aria-label="Workstation Navigation">
+        <button class="nav-btn active" data-tab="workstation" title="Workstation">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="2,11 6,7 9,9 14,4"/><line x1="2" y1="14" x2="14" y2="14"/>
+          </svg>
+          <span class="nav-label">Workstation</span>
+        </button>
+        <button class="nav-btn" data-tab="portfolio" title="Portfolio & Account">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="4" width="12" height="9"/><line x1="2" y1="7" x2="14" y2="7"/><rect x="10" y="9" width="2" height="2"/>
+          </svg>
+          <span class="nav-label">Portfolio</span>
+        </button>
+        <button class="nav-btn" data-tab="agents" title="Agent Lifecycle">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="2" width="4" height="4"/><rect x="10" y="2" width="4" height="4"/><rect x="6" y="10" width="4" height="4"/>
+            <line x1="4" y1="6" x2="8" y2="10"/><line x1="12" y1="6" x2="8" y2="10"/>
+          </svg>
+          <span class="nav-label">Agents</span>
+        </button>
+        <button class="nav-btn" data-tab="telemetry" title="Telemetry & Fills">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="8" width="3" height="6"/><rect x="6.5" y="4" width="3" height="10"/><rect x="11" y="6" width="3" height="8"/>
+          </svg>
+          <span class="nav-label">Telemetry</span>
+        </button>
+        <button class="nav-btn" data-tab="config" title="Config (strategy.toml)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="2" width="10" height="12"/><line x1="5" y1="6" x2="11" y2="6"/><line x1="5" y1="9" x2="11" y2="9"/>
+          </svg>
+          <span class="nav-label">Config</span>
+        </button>
+        <button class="nav-btn" data-tab="vault" title="Key Vault (.env)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="5.5" cy="8" r="2.5"/><line x1="8" y1="8" x2="14" y2="8"/><line x1="12" y1="8" x2="12" y2="11"/>
+          </svg>
+          <span class="nav-label">Key Vault</span>
+        </button>
+        <button class="nav-btn" data-tab="audit" title="Audit & Logs">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="3,5 6,8 3,11"/><line x1="8" y1="11" x2="13" y2="11"/>
+          </svg>
+          <span class="nav-label">Audit & Logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-sections">
+        <div class="pane-hdr"><span>Desk Telemetry</span><span id="exp-mode">IDLE</span></div>
+        <div class="kv-block">
+          <div class="kv-row"><span class="kv-label">INSTRUMENT</span><span id="kv-inst">--</span></div>
+          <div class="kv-row"><span class="kv-label">CYCLES</span><span id="kv-cycles">0</span></div>
+          <div class="kv-row"><span class="kv-label">PLACED</span><span id="kv-placed" class="ok">0</span></div>
+          <div class="kv-row"><span class="kv-label">HELD</span><span id="kv-held" class="warn">0</span></div>
+          <div class="kv-row"><span class="kv-label">REFUSED</span><span id="kv-refused" class="err">0</span></div>
+          <div class="kv-row"><span class="kv-label">TOKENS</span><span id="kv-tokens">0</span></div>
+          <div class="kv-row"><span class="kv-label">LLM COST</span><span id="kv-cost">$0.0000</span></div>
+        </div>
+
+        <div class="pane-hdr"><span>Trading Control</span><span id="sw-state" class="ok">CLEAR</span></div>
+        <div class="ctrl-block">
+          <div class="btn-row">
+            <button id="btn-pause" class="btn btn-warn">Pause: OFF</button>
+            <button id="btn-kill-open" class="btn btn-err">Kill: OFF</button>
+          </div>
+          <div id="kill-confirm-box" class="kill-confirm-box">
+            <span class="err" style="font-size:10px;font-family:var(--mono);">TYPE: ARM KILL SWITCH</span>
+            <input id="kill-phrase" class="input" type="text" placeholder="ARM KILL SWITCH" autocomplete="off">
+            <div class="btn-row">
+              <button id="btn-kill-confirm" class="btn btn-err">Confirm</button>
+              <button id="btn-kill-cancel" class="btn">Cancel</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-label"><span>EXECUTION MODE</span></div>
+            <select id="runner-mode-select" class="select">
+              <option value="paper">Paper Trading</option>
+              <option value="run">Cycle Run (60s)</option>
+              <option value="live">Live Canary</option>
+            </select>
+          </div>
+          <button id="btn-runner-start" class="btn btn-accent">Start Trading</button>
+          <div class="kv-row" style="font-family:var(--mono);font-size:10px;">
+            <span class="kv-label">RUNNER</span><span id="run-pid">STOPPED</span>
+          </div>
+          <div id="runner-msg" class="muted" style="font-family:var(--mono);font-size:10px;line-height:1.35;"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-halt-trading" class="btn btn-err" title="Stop Trading & Pause Entries">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="10" height="10"/>
+          </svg>
+          <span class="btn-text">Stop Trading</span>
+        </button>
+        <button id="btn-theme-toggle" class="btn" title="Switch Dark / Light Theme">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="3.5"/><line x1="8" y1="1.5" x2="8" y2="3"/><line x1="8" y1="13" x2="8" y2="14.5"/>
+            <line x1="1.5" y1="8" x2="3" y2="8"/><line x1="13" y1="8" x2="14.5" y2="8"/>
+          </svg>
+          <span id="theme-label" class="btn-text">Theme: Dark</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="canvas">
+      <section id="tab-workstation" class="tab-panel active">
+        <div class="split-top">
+          <div class="split-left">
+            <div class="pane-hdr"><span>Execution & Gate Flow</span><span id="flow-latest">--</span></div>
+            <div id="flow-container" class="flow-wrap"></div>
+          </div>
+          <div class="split-right">
+            <div class="pane-hdr">
+              <span id="chart-title">Market Mid & Cycle Activity</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="chart-readout" style="font-family:var(--mono);font-size:10px;">--</span>
+                <div class="view-toggle" data-group="ws">
+                  <button class="vt-btn active" data-mode="line">Line</button>
+                  <button class="vt-btn" data-mode="ybar">Y-Bar</button>
+                  <button class="vt-btn" data-mode="xbar">X-Bar</button>
+                  <button class="vt-btn" data-mode="table">Table</button>
+                </div>
+              </div>
+            </div>
+            <div class="view-slot">
+              <div id="ws-pane-line" class="view-pane active"></div>
+              <div id="ws-pane-ybar" class="view-pane"></div>
+              <div id="ws-pane-xbar" class="view-pane"><canvas id="ws-xbar-canvas"></canvas></div>
+              <div id="ws-pane-table" class="view-pane">
+                <table>
+                  <thead><tr><th>Time</th><th>Inst</th><th>Outcome</th><th class="num">Mid</th><th class="num">Net bps</th></tr></thead>
+                  <tbody id="ws-mini-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pane-hdr"><span>Cycle Decisions (Live SSE)</span><span id="snap-at">--</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th><th>Instrument</th><th>Outcome</th><th class="num">Mid</th>
+                <th class="num">Spread bps</th><th class="num">Net bps</th><th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="decisions-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-portfolio" class="tab-panel">
+        <div class="pane-hdr">
+          <span>Connected Account & Portfolio Performance</span>
+          <span id="port-conn">--</span>
+        </div>
+        <div class="metric-strip">
+          <div class="metric-cell"><div class="metric-k">Venue / Env</div><div id="port-venue" class="metric-v">--</div></div>
+          <div class="metric-cell"><div class="metric-k">Ladder Tier</div><div id="port-tier" class="metric-v">--</div></div>
+          <div class="metric-cell"><div class="metric-k">Declared Equity</div><div id="port-equity" class="metric-v">--</div></div>
+          <div class="metric-cell"><div class="metric-k">Cum Net bps</div><div id="port-cum-bps" class="metric-v">--</div></div>
+          <div class="metric-cell"><div class="metric-k">Win Rate</div><div id="port-winrate" class="metric-v">--</div></div>
+          <div class="metric-cell"><div class="metric-k">Max Drawdown</div><div id="port-maxdd" class="metric-v">--</div></div>
+        </div>
+        <div class="full-top">
+          <div class="pane-hdr">
+            <span>Portfolio Equity Curve</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="port-trades-cnt" style="font-family:var(--mono);font-size:10px;">0 trades</span>
+              <div class="view-toggle" data-group="port">
+                <button class="vt-btn active" data-mode="line">Line</button>
+                <button class="vt-btn" data-mode="ybar">Y-Bar</button>
+                <button class="vt-btn" data-mode="xbar">X-Bar</button>
+                <button class="vt-btn" data-mode="table">Table</button>
+              </div>
+            </div>
+          </div>
+          <div class="view-slot">
+            <div id="port-pane-line" class="view-pane active"></div>
+            <div id="port-pane-ybar" class="view-pane"></div>
+            <div id="port-pane-xbar" class="view-pane"><canvas id="port-xbar-canvas"></canvas></div>
+            <div id="port-pane-table" class="view-pane">
+              <table>
+                <thead><tr><th>#</th><th>Time</th><th>Outcome</th><th class="num">Cycle bps</th><th class="num">Cum bps</th></tr></thead>
+                <tbody id="port-mini-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="pane-hdr"><span>Recent Fills</span><span id="port-fills-cnt">0 fills</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Time</th><th>Instrument</th><th>Side</th><th class="num">Qty</th><th class="num">Price</th></tr></thead>
+            <tbody id="port-fills-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-agents" class="tab-panel">
+        <div class="pane-hdr"><span>Agent Lifecycle (Latest Cycle)</span><span id="agent-cycle-id">--</span></div>
+        <div id="agent-lifecycle" class="lifecycle-grid"></div>
+        <div class="split-top">
+          <div class="split-left">
+            <div class="pane-hdr"><span>Analyst Proposal & Refusal Context</span><span id="agent-inst">--</span></div>
+            <div id="agent-detail" class="kv-block" style="overflow:auto;flex:1;"></div>
+          </div>
+          <div class="split-right">
+            <div class="pane-hdr"><span>LLM Token & Cost Breakdown by Role</span><span>usage.jsonl</span></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Role</th><th class="num">Calls</th><th class="num">Tokens</th><th class="num">Cost USD</th></tr></thead>
+                <tbody id="agent-usage-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="pane-hdr"><span>Recent Agent Cycles</span><span>--</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Cycle ID</th><th>Instrument</th><th>Setup</th><th>Target</th><th class="num">Tokens</th><th>Refusal / Status</th></tr></thead>
+            <tbody id="agent-cycles-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-telemetry" class="tab-panel">
+        <div class="split-top">
+          <div class="split-left">
+            <div class="pane-hdr">
+              <span>Outcome Distribution</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="dist-total" style="font-family:var(--mono);font-size:10px;">0 cycles</span>
+                <div class="view-toggle" data-group="dist">
+                  <button class="vt-btn" data-mode="line">Line</button>
+                  <button class="vt-btn" data-mode="ybar">Y-Bar</button>
+                  <button class="vt-btn active" data-mode="xbar">X-Bar</button>
+                  <button class="vt-btn" data-mode="table">Table</button>
+                </div>
+              </div>
+            </div>
+            <div class="view-slot">
+              <div id="dist-pane-line" class="view-pane"></div>
+              <div id="dist-pane-ybar" class="view-pane"></div>
+              <div id="dist-pane-xbar" class="view-pane active"><canvas id="dist-canvas"></canvas></div>
+              <div id="dist-pane-table" class="view-pane">
+                <table>
+                  <thead><tr><th>Outcome</th><th class="num">Count</th><th class="num">Share %</th></tr></thead>
+                  <tbody id="dist-mini-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="split-right">
+            <div class="pane-hdr"><span>Recent Fills Summary</span><span id="fills-count">0 fills</span></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Time</th><th>Instrument</th><th>Side</th><th class="num">Qty</th><th class="num">Price</th></tr></thead>
+                <tbody id="fills-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="pane-hdr"><span>Refusal & Hold Reasons</span><span>--</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Time</th><th>Instrument</th><th>Outcome</th><th>Reason</th></tr></thead>
+            <tbody id="refusals-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-config" class="tab-panel">
+        <div class="pane-hdr">
+          <span>strategy.toml (Fail-Closed Validator)</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-cfg-reload" class="btn">Reload</button>
+            <button id="btn-cfg-save" class="btn btn-accent">Validate & Save</button>
+          </div>
+        </div>
+        <div id="cfg-msg" class="msg-bar muted">Ready</div>
+        <div class="editor-split">
+          <textarea id="cfg-editor" class="toml-area" spellcheck="false"></textarea>
+          <div class="inspector">
+            <div class="pane-hdr"><span>Parsed Contract Summary</span><span id="cfg-valid-badge">--</span></div>
+            <div id="cfg-summary" class="kv-block"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-vault" class="tab-panel">
+        <div class="pane-hdr">
+          <span>Key Vault (.env Write-Only / Fingerprints Only)</span>
+          <button id="btn-keys-verify" class="btn btn-accent">Verify Active Keys</button>
+        </div>
+        <div id="vault-msg" class="msg-bar muted">Configure any LLM Provider or Exchange Venue credential. Plaintext secrets are never returned over HTTP.</div>
+        <div class="vault-grid">
+          <div class="vault-form-pane">
+            <div class="pane-hdr"><span>Configure Provider / Exchange Key</span></div>
+            <div class="vault-fields">
+              <div>
+                <div class="field-label"><span>CATEGORY</span></div>
+                <select id="vault-category" class="select">
+                  <option value="llm">LLM Provider</option>
+                  <option value="venue">Exchange Venue</option>
+                </select>
+              </div>
+              <div>
+                <div class="field-label"><span>PROVIDER / VENUE</span></div>
+                <select id="vault-target" class="select"></select>
+              </div>
+              <div id="vault-dynamic-fields" style="display:flex;flex-direction:column;gap:8px;"></div>
+              <button id="btn-vault-save-batch" class="btn btn-ok">Save Credentials (0600)</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Active Desk Target</th><th>Env Vars</th><th>Fingerprint</th><th>SDK</th><th>Verdict</th><th>Ready</th></tr></thead>
+              <tbody id="vault-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-audit" class="tab-panel">
+        <div class="full-top">
+          <div class="pane-hdr"><span>Web Control Audit (web_audit.jsonl)</span><button id="btn-audit-refresh" class="btn">Refresh</button></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>UTC Time</th><th>Action</th><th>Outcome</th><th>Detail</th></tr></thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="pane-hdr"><span>Supervised Runner Console</span><span id="console-status">--</span></div>
+        <pre id="runner-console" class="console-box">No runner output yet.</pre>
+      </section>
+    </main>
+
+    <footer class="status-bar">
+      <span id="status-left">127.0.0.1 | LOCALHOST ONLY | SSE: CONNECTING</span>
+      <span id="status-right">PAUSE: OFF | KILL: DISARMED | UTC --:--:--</span>
+    </footer>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <script type="module" src="/static/workstation.js"></script>
+</body>
+</html>

@@ -79,6 +79,10 @@ openai = [
 shadow = [
     "ccxt>=4.5",
 ]
+web = [
+    "starlette>=0.45",
+    "uvicorn>=0.34",
+]
 
 [dependency-groups]
 dev = [
