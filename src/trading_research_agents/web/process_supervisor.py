@@ -14,8 +14,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from trading_research_agents.cli.common import _environment, _has_live_plugin
-from trading_research_agents.cli.credentials import endpoints_in_play, provider_row
 from trading_research_agents.llm.providers import UnknownProviderError, provider
 from trading_research_agents.trading import (
     ConfigError,
@@ -24,8 +22,9 @@ from trading_research_agents.trading import (
     Tier,
     load_strategy_config,
 )
-from trading_research_agents.trading.venues import live_venue
+from trading_research_agents.trading.venues import live_venue, live_venues
 from trading_research_agents.web.contracts import RunnerMode, WebControlError
+from trading_research_agents.web.key_vault import read_project_env
 from trading_research_agents.web.server import _pid_alive
 
 KILL_CONFIRM_PHRASE = "ARM KILL SWITCH"
@@ -77,18 +76,17 @@ def preflight_runner_mode(project_root: Path, mode: RunnerMode) -> dict[str, Any
         issues.append(f"strategy.toml invalid: {exc}")
         return {"mode": mode.value, "ready": False, "issues": issues}
 
-    env = _environment(None, beside=project_root)
+    env = read_project_env(project_root)
 
     if cfg.agents is not None:
-        for name, why, base_url in endpoints_in_play(cfg.agents):
-            try:
-                p = provider(name)
-            except UnknownProviderError:
-                issues.append(f"unknown LLM provider {name!r} in {why}")
-                continue
-            row = provider_row(p, env, label=why, verify=False, base_url=base_url)
-            if not row.ready:
-                issues.append(f"{name} ({why}): {row.verdict}")
+        try:
+            p = provider(cfg.agents.provider)
+            if p.key_env and not env.get(p.key_env):
+                issues.append(f"{cfg.agents.provider}: {p.key_env} is not set in .env")
+            elif not p.installed:
+                issues.append(f"{cfg.agents.provider}: SDK {p.needs[0]} is not installed")
+        except UnknownProviderError:
+            issues.append(f"unknown LLM provider {cfg.agents.provider!r} in [agents].provider")
 
     if mode is RunnerMode.RUN:
         if cfg.agents is None and cfg.rule is None:
@@ -97,7 +95,7 @@ def preflight_runner_mode(project_root: Path, mode: RunnerMode) -> dict[str, Any
             issues.append("run mode requires [agents].magnitude_bps in strategy.toml")
         if cfg.execution.mode == "venue":
             exec_venue = cfg.execution.venue or cfg.run.venue_key.partition("/")[0]
-            if _has_live_plugin(exec_venue):
+            if exec_venue in set(live_venues()):
                 v_cls = live_venue(exec_venue)
                 missing_exec = [k for k in getattr(v_cls, "env_keys", ()) if not env.get(k)]
                 if missing_exec:
@@ -115,7 +113,7 @@ def preflight_runner_mode(project_root: Path, mode: RunnerMode) -> dict[str, Any
         if cfg.live is None or cfg.canary is None:
             issues.append("live mode requires both [live] and [canary] tables in strategy.toml")
         else:
-            if not _has_live_plugin(cfg.live.venue):
+            if cfg.live.venue not in set(live_venues()):
                 issues.append(f"live venue plugin {cfg.live.venue!r} is not available")
             else:
                 venue_cls = live_venue(cfg.live.venue)

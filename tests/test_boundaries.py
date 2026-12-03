@@ -61,6 +61,7 @@ _ALLOWED: dict[str, set[str]] = {
     # The event guard asks the typed judge through perception, which owns the text archive.
     "agents": GATES | {"llm", "store", "surface", "readings", "forecast", "perception"},
     "mcp": GATES | {"surface"},
+    "web": GATES | {"llm", "surface", "store"},
     "cli": GATES
     | {
         "llm",
@@ -68,6 +69,7 @@ _ALLOWED: dict[str, set[str]] = {
         "surface",
         "agents",
         "mcp",
+        "web",
         "market_data",
         "features",
         "evaluation",

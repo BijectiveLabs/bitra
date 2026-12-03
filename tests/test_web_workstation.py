@@ -190,9 +190,8 @@ def test_key_vault_write_only_and_never_exposes_plaintext(tmp_path: Path) -> Non
     )
     venues = status.json()["venues"]
     assert len(venues) >= 5
-    assert venues[0]["name"] == "bybit"
+    assert {venues[0]["name"], venues[1]["name"]} == {"binance", "bybit"}
     assert venues[0]["integrated"] is True
-    assert venues[1]["name"] == "binance"
     assert venues[1]["integrated"] is True
 
     batch_resp = client.put(

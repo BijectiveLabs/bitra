@@ -3,27 +3,21 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import os
 import re
 from pathlib import Path
 from typing import Any
 
-from trading_research_agents.cli.common import _environment, _has_live_plugin
-from trading_research_agents.cli.credentials import (
-    Credential,
-    Readiness,
-    endpoints_in_play,
-    fingerprint,
-    provider_row,
-    venue_row,
-)
+from trading_research_agents.data import archive_venues
+from trading_research_agents.extras import install_hint
 from trading_research_agents.llm.providers import (
     UnknownProviderError,
     provider,
     providers,
     typesafe,
 )
-from trading_research_agents.trading import ConfigError, ControlError, load_strategy_config
+from trading_research_agents.trading import ConfigError, load_strategy_config
 from trading_research_agents.trading.venues import (
     UnknownLiveVenueError,
     live_venue,
@@ -32,19 +26,41 @@ from trading_research_agents.trading.venues import (
 from trading_research_agents.web.contracts import WebConfigError
 
 _ENV_KEY_RE = re.compile(r"^[A-Z][A-Z0-9_.]{1,63}$")
-_INTEGRATED_VENUES_ORDER = (
-    "bybit",
-    "binance",
-    "okx",
-    "hyperliquid",
-    "bitget",
-    "gate",
-    "bingx",
-    "deribit",
-    "polymarket",
-    "alpaca",
-)
-_INTEGRATED_RANK = {name: idx for idx, name in enumerate(_INTEGRATED_VENUES_ORDER)}
+_MIN_SECRET = 8
+_REDACTED = "<redacted>"
+
+
+def fingerprint(value: str) -> str:
+    """Return 8 hex characters of SHA-256 so two keys can be told apart without reading either."""
+    if not value:
+        return ""
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()[:8]
+
+
+def _scrub(text: str, secrets: list[str]) -> str:
+    out = text
+    for secret in secrets:
+        if secret and len(secret) >= _MIN_SECRET:
+            out = out.replace(secret, _REDACTED)
+    return out
+
+
+def read_project_env(project_root: Path) -> dict[str, str]:
+    """Read `.env` beside `strategy.toml` merged with process environment (process wins)."""
+    merged: dict[str, str] = {}
+    env_path = project_root / ".env"
+    if env_path.is_file():
+        for line in env_path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            key, _, val = stripped.partition("=")
+            k = key.strip()
+            v = val.strip().strip('"').strip("'")
+            if k:
+                merged[k] = v
+    merged.update(os.environ)
+    return merged
 
 
 def _all_llm_providers(env: dict[str, str]) -> list[dict[str, Any]]:
@@ -83,11 +99,12 @@ def _all_llm_providers(env: dict[str, str]) -> list[dict[str, Any]]:
 
 
 def _all_venues(env: dict[str, str]) -> list[dict[str, Any]]:
-    """Return all registered live venues and their required env_keys status (no secrets)."""
+    """Return all registered live venues, sorting TRA archive-integrated venues first."""
+    integrated = set(archive_venues())
     items: list[dict[str, Any]] = []
     for name in sorted(
         live_venues(),
-        key=lambda n: (0 if n in _INTEGRATED_RANK else 1, _INTEGRATED_RANK.get(n, 999), n),
+        key=lambda n: (0 if n in integrated else 1, n),
     ):
         try:
             v = live_venue(name)
@@ -99,7 +116,7 @@ def _all_venues(env: dict[str, str]) -> list[dict[str, Any]]:
         items.append(
             {
                 "name": name,
-                "integrated": name in _INTEGRATED_RANK,
+                "integrated": name in integrated,
                 "env_keys": keys,
                 "present_keys": [k for k in keys if env.get(k)],
                 "fingerprints": {k: fingerprint(env.get(k, "")) for k in keys if env.get(k)},
@@ -108,51 +125,112 @@ def _all_venues(env: dict[str, str]) -> list[dict[str, Any]]:
     return items
 
 
+def _provider_credential(
+    name: str, why: str, base_url: str | None, env: dict[str, str], *, verify: bool
+) -> dict[str, Any]:
+    try:
+        p = provider(name)
+    except UnknownProviderError as exc:
+        return {
+            "what": f"LLM {name} ({why})",
+            "env": [],
+            "present": [],
+            "missing": [],
+            "fingerprints": [],
+            "installed": False,
+            "verified": str(exc),
+            "ready": False,
+            "verdict": str(exc),
+        }
+    key_env = p.key_env
+    names = [key_env] if key_env else []
+    present = [n for n in names if env.get(n)]
+    missing = [n for n in names if not env.get(n)]
+    fps = [fingerprint(env[n]) for n in present]
+    verified: str | None = None
+    if verify and p.installed and not missing and p.verify is not None:
+        raw = p.verify(None, base_url)
+        verified = _scrub(raw, [env[n] for n in present])
+
+    ready = not missing and p.installed and (verified in (None, ""))
+    if missing:
+        verdict = f"{', '.join(missing)} is not set"
+    elif not p.installed:
+        mod, extra = p.needs
+        verdict = f"the {mod} SDK is not installed; {install_hint(extra)}"
+    elif verified is None:
+        verdict = "set, not verified"
+    elif verified == "":
+        verdict = "verified"
+    else:
+        verdict = verified
+
+    at = f" at {base_url}" if base_url else ""
+    return {
+        "what": f"LLM {name}{at} ({why})",
+        "env": names,
+        "present": present,
+        "missing": missing,
+        "fingerprints": fps,
+        "installed": p.installed,
+        "verified": verified,
+        "ready": ready,
+        "verdict": verdict,
+    }
+
+
 def read_key_status(project_root: Path, *, probe: bool = False) -> dict[str, Any]:
     """Inspect credential readiness without ever returning plaintext secret values."""
-    env = dict(_environment(None, beside=project_root))
+    env = read_project_env(project_root)
     config_path = project_root / "strategy.toml"
     cfg = None
     if config_path.is_file():
-        with contextlib.suppress(ConfigError, ControlError, OSError, ValueError):
+        with contextlib.suppress(ConfigError, OSError, ValueError):
             cfg = load_strategy_config(config_path)
 
-    out = Readiness()
-    wanted: list[tuple[str, str, str | None]] = []
+    rows: list[dict[str, Any]] = []
     if cfg is not None and cfg.agents is not None:
-        wanted = endpoints_in_play(cfg.agents)
-    else:
-        for name in providers():
-            p = provider(name)
-            if p.key_env and env.get(p.key_env):
-                wanted.append((name, "configured in .env", None))
-
-    for name, why, base_url in wanted:
-        try:
-            p = provider(name)
-        except UnknownProviderError as exc:
-            out.rows.append(Credential(what=f"LLM {name} ({why})", env=(), verified=str(exc)))
-            continue
-        at = f" at {base_url}" if base_url else ""
-        out.rows.append(
-            provider_row(p, env, label=f"LLM {name}{at} ({why})", verify=probe, base_url=base_url)
-        )
-
-    if cfg is not None and cfg.live is not None and _has_live_plugin(cfg.live.venue):
-        venue = live_venue(cfg.live.venue)
-        out.rows.append(
-            venue_row(
-                venue,
-                env,
-                label=f"Exchange {cfg.live.venue} ({cfg.live.environment})",
-                preflight=None,
+        rows.append(
+            _provider_credential(
+                cfg.agents.provider, "[agents].provider", cfg.agents.base_url, env, verify=probe
             )
         )
+        for fb in cfg.agents.fallback:
+            fb_name = fb.partition(":")[0]
+            rows.append(_provider_credential(fb_name, "[agents].fallback", None, env, verify=probe))
+    else:
+        for name in sorted(providers()):
+            p = provider(name)
+            if p.key_env and env.get(p.key_env):
+                rows.append(
+                    _provider_credential(name, "configured in .env", None, env, verify=probe)
+                )
 
-    payload = out.record()
-    payload["llm_providers"] = _all_llm_providers(env)
-    payload["venues"] = _all_venues(env)
-    return payload
+    if cfg is not None and cfg.live is not None and cfg.live.venue in set(live_venues()):
+        v_cls = live_venue(cfg.live.venue)
+        v_keys = list(getattr(v_cls, "env_keys", ()))
+        present = [k for k in v_keys if env.get(k)]
+        missing = [k for k in v_keys if not env.get(k)]
+        rows.append(
+            {
+                "what": f"Exchange {cfg.live.venue} ({cfg.live.environment})",
+                "env": v_keys,
+                "present": present,
+                "missing": missing,
+                "fingerprints": [fingerprint(env[k]) for k in present],
+                "installed": True,
+                "verified": None,
+                "ready": not missing,
+                "verdict": f"{', '.join(missing)} is not set" if missing else "set, not verified",
+            }
+        )
+
+    return {
+        "ready": all(bool(r["ready"]) for r in rows),
+        "credentials": rows,
+        "llm_providers": _all_llm_providers(env),
+        "venues": _all_venues(env),
+    }
 
 
 def update_env_key(project_root: Path, key_name: str, value: str) -> dict[str, Any]:

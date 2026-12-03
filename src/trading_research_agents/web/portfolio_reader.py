@@ -8,9 +8,8 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-from trading_research_agents.cli.watch import look
 from trading_research_agents.trading import ConfigError, ControlError, load_strategy_config
-from trading_research_agents.web.state_reader import _read_jsonl_tail
+from trading_research_agents.web.state_reader import _read_jsonl_tail, read_cycle_decisions
 
 
 def _read_ladder_tier(project_root: Path) -> str:
@@ -62,9 +61,7 @@ def read_portfolio_state(
             )
 
     cycles_dir = runs_dir / "cycles" if (runs_dir / "cycles").is_dir() else runs_dir
-    decisions: list[dict[str, Any]] = []
-    if cycles_dir.is_dir():
-        decisions = list(look(cycles_dir, limit=max(1, limit)).record().get("decisions", []))
+    decisions = read_cycle_decisions(cycles_dir, limit=limit)
 
     fills = _read_jsonl_tail(runs_dir / "fills.jsonl", limit=limit)
     trades = _read_jsonl_tail(runs_dir / "trades.jsonl", limit=limit)
