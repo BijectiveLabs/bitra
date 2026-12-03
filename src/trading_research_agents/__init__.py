@@ -9,4 +9,4 @@ Recommended import style::
     import trading_research_agents as tra
 """
 
-__version__ = "0.14.1"
+__version__ = "0.15.0"

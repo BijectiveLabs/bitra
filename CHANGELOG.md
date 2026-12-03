@@ -6,6 +6,29 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-03
+
+### Added
+
+- Localhost-only web workstation (`tra web`, bound to `127.0.0.1` with ephemeral session
+  token auth, `Host` and `Origin` guards, and SSE live updates).
+- Auto-attach localhost dashboard during scheduled `tra run --every`, `tra paper`, and
+  `tra live` runs (`--no-web` disables it, `--web-port` sets the preferred port).
+- Workstation, Portfolio, Agents, Telemetry, Config (`strategy.toml` fail-closed validator),
+  Key Vault (`.env` write-only with SHA-256 fingerprints for all LLM providers including
+  TypeSafe AI and `ccxt` venues with TRA-integrated venues listed first), and Audit & Logs views.
+- Non-overlapping 4-mode view toggle (`Line`, `Y-Bar`, `X-Bar`, `Table`) backed by
+  TradingView Lightweight Charts, plus Dark and Light themes.
+- Detached runner daemon (`runs/.tra-runner.lock`, `runs/runner.log`) that survives closing
+  the browser or `tra web`, with `tra watch` displaying live daemon status.
+- Mode preflight validation (`GET /api/v1/runner/preflight`) and mutation locking while
+  trading is active (`409 Conflict` with restart notification after saving).
+
+### Dependencies
+
+- `starlette>=0.45` and `uvicorn>=0.34` moved to core dependencies so `tra web` works out of
+  the box (`[web]` kept as an empty compatibility extra).
+
 ## [0.14.1] - 2026-11-28
 
 ### Changed

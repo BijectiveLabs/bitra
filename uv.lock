@@ -325,14 +325,16 @@ wheels = [
 
 [[package]]
 name = "bitra"
-version = "0.14.1"
+version = "0.15.0"
 source = { editable = "." }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "prompt-toolkit" },
     { name = "rich" },
+    { name = "starlette" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
+    { name = "uvicorn" },
 ]
 
 [package.optional-dependencies]
@@ -377,9 +379,11 @@ requires-dist = [
     { name = "prompt-toolkit", specifier = ">=3.0" },
     { name = "pyarrow", marker = "extra == 'data'", specifier = ">=18" },
     { name = "rich", specifier = ">=13" },
+    { name = "starlette", specifier = ">=0.45" },
     { name = "tzdata", marker = "sys_platform == 'win32'", specifier = ">=2024.1" },
+    { name = "uvicorn", specifier = ">=0.34" },
 ]
-provides-extras = ["anthropic", "ccxt", "data", "google", "mcp", "openai", "shadow"]
+provides-extras = ["anthropic", "ccxt", "data", "google", "mcp", "openai", "shadow", "web"]
 
 [package.metadata.requires-dev]
 dev = [
