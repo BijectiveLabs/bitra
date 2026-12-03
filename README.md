@@ -221,22 +221,30 @@ cd my-desk
 
 Add `--venue okx` (or any ccxt id) to trade somewhere other than Bybit.
 
-**3. Declare what you measured, or add your key.** A rule desk refuses to load until
-`[strategy].edge_bps` holds the rule's mean net per trade from your own `tra arena` run. An agent
-desk needs its model key: `cp .env.example .env`, then set it. Every command reads the `.env` next to
-`strategy.toml` on its own.
+**3. Configure keys and settings (Web Workstation or CLI).**
 
-**4. Check.** `tra check` reads every setting against the others and names the one thing to fix
-next. A desk that is ready ends with `ready to run `tra run``.
+- **From the browser:** Run `tra web` inside `my-desk` and open the printed `http://127.0.0.1:8420/?token=...`
+  URL. Use **Key Vault** to add any LLM provider key (including `TypeSafe AI`) or exchange key
+  (`BYBIT [TRA]`, `BINANCE [TRA]`, and any supported `ccxt` venue), edit and validate
+  `strategy.toml` in **Config**, and start or stop **Paper Trading**, **Cycle Run (60s)**, or
+  **Live Canary** directly from the sidebar.
 
-**5. Run.** `tra run` decides once on live market data, in the sandbox: nothing leaves your
+<p align="center">
+  <img src="assets/web-workstation.png" alt="TRA localhost web workstation">
+</p>
+
+- **From the CLI:** A rule desk requires `[strategy].edge_bps` from your own `tra arena` run. An
+  agent desk reads its model key from `.env` beside `strategy.toml`: `cp .env.example .env`, set
+  your key, and verify with `tra check` (which ends with `ready to run `tra run``).
+
+**4. Run.** `tra run` decides once on live market data, in the sandbox: nothing leaves your
 machine. `tra run --every 1d` keeps deciding, once a day at the daily close (the default rule
 desk is daily rather than scalping, because shorter horizons were measured to have zero net edge
 after spread and fees in the arena). Type `tra` on its own for the interactive CLI console, or
 `tra web` for the localhost browser workstation (which also starts automatically when you run
 `tra run --every`, `tra paper`, or `tra live` unless `--no-web` is passed).
 
-**6. When you want venue execution.** Make the desk for
+**5. When you want venue execution.** Make the desk for
 that exchange from the start, and the rest is three commands:
 
 ```bash
@@ -535,13 +543,8 @@ tra watch --every 5s       # a read-only view built from the records the desk wr
 nothing to the desk, and it reports whether a detached runner daemon is active.
 
 For a visual localhost workstation (`127.0.0.1` only), run `tra web` (or open the `dashboard:` URL
-printed automatically by `tra run --every`, `tra paper`, and `tra live`):
-
-<p align="center">
-  <img src="assets/web-workstation.png" alt="TRA localhost web workstation">
-</p>
-
-See [The web workstation](https://bijectivelabs.github.io/bitra/opensource/web-console) for a
+printed automatically by `tra run --every`, `tra paper`, and `tra live`). See
+[The web workstation](https://bijectivelabs.github.io/bitra/opensource/web-console) for a
 step-by-step guide to the Workstation, Portfolio, Agents, Telemetry, Config, Key Vault, and Audit
 views.
 
