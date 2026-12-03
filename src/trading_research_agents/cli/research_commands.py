@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import threading
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -237,13 +238,26 @@ def trade_replay(args: argparse.Namespace) -> int:
 
 
 def trade_paper(args: argparse.Namespace) -> int:
+    from trading_research_agents.web import DEFAULT_WEB_PORT, EmbeddedWebServer, RunnerMode
+
     cfg = load_strategy_config(args.config)
     _run_dir(args, "paper")
     # The channel key is venue/channel; the venue half names the feed unless told otherwise.
     feed = _live_feed(args, cfg, args.feed or cfg.run.venue_key.partition("/")[0])
-    return _report(
-        args, _run_watched(args, lambda o: _trading_config(args, feed, "paper", observer=o))
-    )
+    web_enabled = not bool(getattr(args, "no_web", False)) and not bool(args.json)
+    web_port = int(getattr(args, "web_port", DEFAULT_WEB_PORT) or DEFAULT_WEB_PORT)
+    with EmbeddedWebServer(
+        args.config.resolve().parent,
+        args.out,
+        port=web_port,
+        mode=RunnerMode.PAPER,
+        enabled=web_enabled,
+    ) as web:
+        if web.session is not None:
+            sys.stdout.write(f"dashboard: {web.session.url}\n")
+            sys.stdout.flush()
+        report = _run_watched(args, lambda o: _trading_config(args, feed, "paper", observer=o))
+    return _report(args, report)
 
 
 def _live_feed(args: argparse.Namespace, cfg: Any, name: str) -> Any:
@@ -296,10 +310,26 @@ def trade_live(args: argparse.Namespace) -> int:
         + "\n",
         encoding="utf-8",
     )
-    report = _run_watched(
-        args,
-        lambda o: _trading_config(args, feed, "live-canary", venue=venue, canary=guard, observer=o),
-    )
+    from trading_research_agents.web import DEFAULT_WEB_PORT, EmbeddedWebServer, RunnerMode
+
+    web_enabled = not bool(getattr(args, "no_web", False)) and not bool(args.json)
+    web_port = int(getattr(args, "web_port", DEFAULT_WEB_PORT) or DEFAULT_WEB_PORT)
+    with EmbeddedWebServer(
+        args.config.resolve().parent,
+        args.out,
+        port=web_port,
+        mode=RunnerMode.LIVE,
+        enabled=web_enabled,
+    ) as web:
+        if web.session is not None:
+            sys.stdout.write(f"dashboard: {web.session.url}\n")
+            sys.stdout.flush()
+        report = _run_watched(
+            args,
+            lambda o: _trading_config(
+                args, feed, "live-canary", venue=venue, canary=guard, observer=o
+            ),
+        )
     events = getattr(venue, "events", [])
     if events:
         (args.out / "venue_events.txt").write_text("\n".join(events) + "\n", encoding="utf-8")

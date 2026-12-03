@@ -105,6 +105,23 @@ def _add_run(top: Any) -> None:
         )
     run_cmd.add_argument("--out", type=Path, default=None, help="default: runs/cycles")
     run_cmd.add_argument("--env-file", type=Path)
+    run_cmd.add_argument(
+        "--web",
+        action="store_true",
+        help="start the localhost workstation even for a single-cycle run",
+    )
+    run_cmd.add_argument(
+        "--no-web",
+        dest="no_web",
+        action="store_true",
+        help="do not start the localhost workstation during scheduled runs",
+    )
+    run_cmd.add_argument(
+        "--web-port",
+        type=int,
+        default=8420,
+        help="preferred localhost port for the workstation; default 8420",
+    )
     run_cmd.add_argument("--json", action="store_true")
 
 
@@ -436,3 +453,12 @@ def _add_ledger(top: Any) -> None:
     show_cmd = ledger_p.add_parser("show", help="the kill count and every row that stands")
     show_cmd.add_argument("--path", type=Path, default=Path("ledger.jsonl"))
     show_cmd.add_argument("--json", action="store_true")
+
+
+def _add_web(top: Any) -> None:
+    web_cmd = top.add_parser("web", help="start the localhost-only trading workstation server")
+    web_cmd.set_defaults(command="web")
+    web_cmd.add_argument("--config", type=Path, default=Path("strategy.toml"))
+    web_cmd.add_argument("--out", type=Path, default=None, help="default: runs/")
+    web_cmd.add_argument("--host", default="127.0.0.1", help="loopback host; default 127.0.0.1")
+    web_cmd.add_argument("--port", type=int, default=8420, help="localhost port; default 8420")

@@ -107,16 +107,28 @@ def watch_desk(args: argparse.Namespace) -> int:
         raise ConfigError(f"{out}: no cycles have been written here yet; run `tra run` first")
 
     def desk() -> dict[str, Any]:
-        return look(out, limit=max(1, args.limit)).record()
+        from trading_research_agents.web.process_supervisor import read_runner_lock
+
+        record = look(out, limit=max(1, args.limit)).record()
+        runs_root = out.parent if out.name == "cycles" else out
+        record["runner"] = read_runner_lock(runs_root)
+        return record
 
     if args.json or args.every is None or not _watching(args.json):
         payload = desk()
+        runner = payload.get("runner")
+        runner_line = (
+            f"runner: {str(runner.get('mode', '')).upper()} (pid {runner.get('pid')})"
+            if isinstance(runner, dict)
+            else "runner: stopped"
+        )
         lines = [
             f"{short_time(row['at'])}  {row['instrument']:<9} {row['outcome']:<11} {row['detail']}"[
                 :120
             ]
             for row in payload["decisions"]
         ]
+        lines.append(runner_line)
         lines.append(f"reading {out}; this view only reads, and changes nothing")
         emit(payload, args.json, lines, lambda: _desk_ui().watch_view(payload))
         return CLEARED
