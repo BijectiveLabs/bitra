@@ -183,7 +183,11 @@ def test_key_vault_write_only_and_never_exposes_plaintext(tmp_path: Path) -> Non
     status = client.get("/api/v1/keys", headers=headers)
     assert status.status_code == 200
     assert secret_val not in status.text
-    assert len(status.json()["llm_providers"]) >= 5
+    llm_providers = status.json()["llm_providers"]
+    assert len(llm_providers) >= 5
+    assert any(
+        p["name"] == "typesafe" and p["key_env"] == "TYPESAFE_API_KEY" for p in llm_providers
+    )
     venues = status.json()["venues"]
     assert len(venues) >= 5
     assert venues[0]["name"] == "bybit"

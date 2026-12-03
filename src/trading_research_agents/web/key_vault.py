@@ -17,7 +17,12 @@ from trading_research_agents.cli.credentials import (
     provider_row,
     venue_row,
 )
-from trading_research_agents.llm.providers import UnknownProviderError, provider, providers
+from trading_research_agents.llm.providers import (
+    UnknownProviderError,
+    provider,
+    providers,
+    typesafe,
+)
 from trading_research_agents.trading import ConfigError, ControlError, load_strategy_config
 from trading_research_agents.trading.venues import (
     UnknownLiveVenueError,
@@ -61,6 +66,19 @@ def _all_llm_providers(env: dict[str, str]) -> list[dict[str, Any]]:
                 "installed": p.installed,
             }
         )
+    ts_key = typesafe.KEY_ENV
+    ts_present = bool(env.get(ts_key))
+    items.append(
+        {
+            "name": typesafe.NAME,
+            "label": "TYPESAFE (Jev typed judge)",
+            "key_env": ts_key,
+            "present": ts_present,
+            "fingerprint": fingerprint(env.get(ts_key, "")) if ts_present else "",
+            "installed": True,
+        }
+    )
+    items.sort(key=lambda item: str(item["name"]))
     return items
 
 

@@ -501,7 +501,8 @@ function renderVaultTargetOptions() {
     opt.value = item.name;
     const configured = cat === "llm" ? item.present : (item.present_keys || []).length > 0;
     const tag = cat === "venue" && item.integrated ? " [TRA]" : "";
-    opt.textContent = `${item.name.toUpperCase()}${tag}${configured ? " [SET]" : ""}`;
+    const baseName = item.label || item.name.toUpperCase();
+    opt.textContent = `${baseName}${tag}${configured ? " [SET]" : ""}`;
     targetSel.appendChild(opt);
   }
   if (prev && [...targetSel.options].some((o) => o.value === prev)) {
