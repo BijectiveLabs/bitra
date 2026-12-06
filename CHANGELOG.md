@@ -6,6 +6,14 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-06
+
+### Fixed
+
+- Guard `ctypes.windll` checks in `web/server.py` and `web/process_supervisor.py` with
+  `sys.platform == "win32"` so `mypy` passes on Linux runners without failing
+  `warn_unreachable` on Windows (#37).
+
 ## [0.15.0] - 2026-12-03
 
 ### Added
