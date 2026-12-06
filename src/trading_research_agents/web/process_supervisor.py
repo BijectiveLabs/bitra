@@ -187,7 +187,7 @@ def _read_tail_lines(path: Path, limit: int = 200) -> list[str]:
 
 def _terminate_pid(pid: int) -> None:
     """Terminate a detached runner PID across POSIX and Windows."""
-    if os.name == "nt":
+    if sys.platform == "win32":
         import ctypes
 
         process_terminate = 0x0001
@@ -198,16 +198,16 @@ def _terminate_pid(pid: int) -> None:
                 kernel32.TerminateProcess(handle, 0)
             finally:
                 kernel32.CloseHandle(handle)
-        return
-    with contextlib.suppress(OSError):
-        os.kill(pid, signal.SIGINT)
-    deadline = time.monotonic() + 4.0
-    while _pid_alive(pid) and time.monotonic() < deadline:
-        time.sleep(0.1)
-    if _pid_alive(pid):
+    else:
         with contextlib.suppress(OSError):
-            sigkill = int(getattr(signal, "SIGKILL", signal.SIGTERM))
-            os.kill(pid, sigkill)
+            os.kill(pid, signal.SIGINT)
+        deadline = time.monotonic() + 4.0
+        while _pid_alive(pid) and time.monotonic() < deadline:
+            time.sleep(0.1)
+        if _pid_alive(pid):
+            with contextlib.suppress(OSError):
+                sigkill = int(getattr(signal, "SIGKILL", signal.SIGTERM))
+                os.kill(pid, sigkill)
 
 
 class ProcessSupervisor:
@@ -284,7 +284,7 @@ class ProcessSupervisor:
                 "stdout": log_file,
                 "stderr": subprocess.STDOUT,
             }
-            if os.name == "nt":
+            if sys.platform == "win32":
                 detached = getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
                 new_group = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
                 kwargs["creationflags"] = detached | new_group
