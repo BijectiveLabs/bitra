@@ -56,7 +56,7 @@ def _pid_alive(pid: int) -> bool:
     """Check whether a local process ID is still running."""
     if pid <= 0:
         return False
-    if os.name == "nt":
+    if sys.platform == "win32":
         # On Windows, os.kill(pid, 0) sends CTRL_C_EVENT (0) instead of probing liveness.
         import ctypes
 
@@ -73,13 +73,14 @@ def _pid_alive(pid: int) -> bool:
             return bool(exit_code.value == still_active)
         finally:
             kernel32.CloseHandle(handle)
-    try:
-        os.kill(pid, 0)
-    except PermissionError:
+    else:
+        try:
+            os.kill(pid, 0)
+        except PermissionError:
+            return True
+        except OSError:
+            return False
         return True
-    except OSError:
-        return False
-    return True
 
 
 def read_active_session(runs_dir: Path) -> WebSession | None:
