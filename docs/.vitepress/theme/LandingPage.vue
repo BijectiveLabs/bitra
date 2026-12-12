@@ -3,7 +3,7 @@
     <main class="landing-main" role="main">
       <section class="landing-hero">
         <div class="landing-hero-content">
-          <h1 class="landing-title">Bijective Documentation</h1>
+          <h1 class="landing-title">Bijective Labs documentation</h1>
           <p class="landing-subtitle">Select your entry point</p>
         </div>
 
@@ -38,7 +38,7 @@
               </svg>
             </div>
             <h2 class="card-title">Bijective</h2>
-            <p class="card-description">Self-hosted, multi-asset trading platform with risk evaluation before every order</p>
+            <p class="card-description">Self-hosted, multi-asset algorithmic trading platform in Rust with sandboxed strategies and mandatory risk clearance</p>
             <span class="card-cta">
               <span>Enter Bijective</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

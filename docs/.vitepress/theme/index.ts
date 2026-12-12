@@ -1,10 +1,17 @@
+import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 // @ts-ignore: Vite handles CSS imports; provide a local declaration to satisfy TS if available
 import './styles.css'
 import LandingPage from './LandingPage.vue'
+import RepoBadge from './RepoBadge.vue'
 
 export default {
 	...DefaultTheme,
+	Layout() {
+		return h(DefaultTheme.Layout, null, {
+			'nav-bar-content-after': () => h(RepoBadge)
+		})
+	},
 	enhanceApp(ctx: any) {
 		if (DefaultTheme.enhanceApp) {
 			DefaultTheme.enhanceApp(ctx)

@@ -235,7 +235,6 @@ export default withMermaid(
       },
       siteTitle: false,
       search: { provider: 'local' },
-      socialLinks: [{ icon: 'github', link: repo }],
       nav: [
         { text: 'Bitra', link: '/opensource/' },
         { text: 'Bijective Labs', link: 'https://www.bijectivelabs.dev' }
