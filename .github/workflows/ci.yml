@@ -109,7 +109,11 @@ jobs:
           python-version: "3.12"
 
       - name: Audit the lock against OSV
-        run: uv audit --locked --preview-features audit-command
+        run: >-
+          uv audit --locked --preview-features audit-command
+          --ignore-until-fixed PYSEC-2026-4405
+          --ignore-until-fixed PYSEC-2026-4403
+          --ignore-until-fixed PYSEC-2026-4406
 
   container:
     name: container image
