@@ -60,6 +60,7 @@ this page makes on your own data.
 - [What we measured, and what it changed](#what-we-measured-and-what-it-changed)
 - [Get started](#get-started)
 - [The console](#the-console)
+- [Running 24/7 on a server or VPS](#running-247-on-a-server-or-vps)
 - [How one cycle decides](#how-one-cycle-decides)
 - [Venues](#venues)
 - [Models and providers](#models-and-providers)
@@ -547,6 +548,28 @@ printed automatically by `tra run --every`, `tra paper`, and `tra live`). See
 [The web workstation](https://bijectivelabs.github.io/bitra/opensource/web-console) for a
 step-by-step guide to the Workstation, Portfolio, Agents, Telemetry, Config, Key Vault, and Audit
 views.
+
+## Running 24/7 on a server or VPS
+
+TRA runs unattended 24/7 on a Linux server or VPS. A desk can run a deterministic rule or a
+language-model schedule on the UTC clock without an interactive terminal open:
+
+```bash
+tra run --every 15m --no-web
+```
+
+`Dockerfile` and `docker-compose.yml` are included in the repository for containerized runs
+with `.env` mounted from the host. On a bare VPS, run the command under `systemd` or `tmux`.
+When a service manager sends `SIGTERM` or an SSH session drops with `SIGHUP`, the runner takes
+the same shutdown path as Ctrl-C, cancelling any resting order and writing `scheduler.jsonl`
+before exiting. Stop and take profit orders live on the venue, so open positions remain
+protected across process restarts.
+
+On a remote server or VPS, console access is through the CLI (`tra`, `tra watch --every 5s`,
+and `tra -c` with `--plain` or `--json`). The web workstation (`tra web`) is bound strictly to
+`127.0.0.1` and refuses non-loopback hosts and origins. Built-in SSH or remote web transport
+is not implemented yet, so `tra web` is for local runs unless you forward port `8420` over
+your own SSH tunnel.
 
 What is kept, and where:
 
