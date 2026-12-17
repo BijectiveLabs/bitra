@@ -160,6 +160,45 @@ A pull merges into the file, so history you already had stays. A pull that fails
 it was and says why, with the key blanked out of the message. The desk keeps running; the file's age
 decides whether its last value still counts.
 
+## Daily post counts and lean, as an `http` example
+
+`examples/sources/sentiment.toml` carries four commented entries for BTC and ETH, read from
+AssetFeed's chart endpoint (<https://assetfeed.com/market-data/api>): how many posts a coin got
+that day (`kind=mentions`) and how far they lean, 0 bearish to 100 bullish (`kind=index`). Nothing
+is on by default. To use them, uncomment the entries you want, put `ASSETFEED_API_KEY` in the
+environment or in the `.env` beside `strategy.toml`, and run `tra sources pull`.
+
+```toml
+[[series]]
+name = "assetfeed_btc_index"
+file = "sentiment/assetfeed_btc_index.csv"
+ts = "date"
+ts_unit = "iso8601"
+value = "value"
+unit = "index"
+publish_lag = "25h"
+max_age = "4d"
+refresh = "6h"
+asset = "BTC"
+fetch = { from = "http", url = "https://api.assetfeed.com/api/v2/get_chart_data?class=crypto&identifier=BTC&kind=index&days=7",
+          rows = "data.series", ts = "date", ts_unit = "iso8601", value = "value",
+          key_env = "ASSETFEED_API_KEY", key_header = "X-Api-Token" }
+```
+
+- **History depth depends on the key.** A key allows a fixed number of days, from 7 up to 365, and
+  a request for more is refused with HTTP 403 (the message names the limit). The example asks for
+  `days=7`, which any key allows. Raise `days` to the limit of your key to backfill once; later
+  pulls merge, so the file keeps what it already has. A desk reads recent daily cycles this way,
+  not a multi-year `tra arena` window, unless the key reaches back that far.
+- **A day is known after it ends.** The figure for day D (UTC) is final once D is over, so
+  `publish_lag` is `25h`. A key whose data is delayed gets the figure later; the file then holds
+  it later. `max_age = "4d"` leaves room for the longest normal wait plus a missed pull.
+- **A day with too few posts is `null`, not zero.** `tra sources pull` skips a row whose `value`
+  is not a number, so that day is a gap in the file. A `0` in `mentions` is kept as a real count,
+  and it can also be a day before the coin was tracked.
+- **Coins are named as `BTC` or `bitcoin`**, not `BTCUSDT`. `asset = "BTC"` counts the series
+  fully on `BTCUSDT` and at `elsewhere` on other instruments.
+
 ## News and public sentiment
 
 A `[[news]]` entry can fetch too: an RSS or Atom feed, or any JSON news API. The headlines land in

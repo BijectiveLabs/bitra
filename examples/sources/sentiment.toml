@@ -25,3 +25,87 @@
 # max_age = "2d"                        # a daily index; two days without one is a broken feed
 # fetch = { from = "alternative.me" }
 # threshold = { bullish_above = 60, bearish_below = 25 }
+
+# Daily posts about a coin and which way they lean, from AssetFeed's chart endpoint. It is a
+# generic `http` fetch: any vendor that answers JSON over https reads the same way. Left commented,
+# so a new desk depends on no outside key. To switch it on, uncomment the blocks you want and put
+# the key in the environment (or the .env beside strategy.toml): ASSETFEED_API_KEY=...
+#
+# The answer looks like {"data": {"series": [{"date": "2026-12-16", "value": 73063}]}}.
+#
+#   mentions   posts per day. A count, no direction; there is no threshold until you draw one.
+#   index      0 to 100, how far the day's posts lean bullish. A day with too few posts comes
+#              back as null, which is not a zero: the row is skipped and the day stays a gap.
+#   days       how much history one pull asks for. 7 is allowed for every key; a bigger number
+#              is refused (HTTP 403) when the key allows less. The depth a key allows, up to 365
+#              days, depends on the key, so check yours before raising it. A pull merges into the
+#              file, so history grows as the desk runs.
+#   publish_lag the figure for day D counts the whole day (UTC), so it is knowable only after D
+#              ends. "25h" is the day plus an hour. A key whose data is delayed gets the figure
+#              later still; the file then simply holds it later.
+#   max_age    counted from the start of day D. The newest figure is 25h to 49h old when the next
+#              day's arrives, and up to 73h old on a key with a 24h delay. "4d" covers that and
+#              one missed pull before the figure is shown and not counted.
+#   refresh    the figure changes once a day, so "6h" is plenty.
+#   asset      counts fully on BTCUSDT or ETHUSDT, and at `elsewhere` (default 0.5) on others.
+#
+# Coins are named as BTC or bitcoin, not BTCUSDT. The endpoint is described at
+# https://assetfeed.com/market-data/api
+
+# [[series]]
+# name = "assetfeed_btc_mentions"
+# file = "sentiment/assetfeed_btc_mentions.csv"   # written by the fetch: date,value
+# ts = "date"
+# ts_unit = "iso8601"
+# value = "value"
+# unit = "mentions per day"
+# publish_lag = "25h"
+# source = "AssetFeed, daily posts about Bitcoin"
+# max_age = "4d"
+# refresh = "6h"
+# asset = "BTC"
+# fetch = { from = "http", url = "https://api.assetfeed.com/api/v2/get_chart_data?class=crypto&identifier=BTC&kind=mentions&days=7", rows = "data.series", ts = "date", ts_unit = "iso8601", value = "value", key_env = "ASSETFEED_API_KEY", key_header = "X-Api-Token" }
+
+# [[series]]
+# name = "assetfeed_btc_index"
+# file = "sentiment/assetfeed_btc_index.csv"
+# ts = "date"
+# ts_unit = "iso8601"
+# value = "value"
+# unit = "index"
+# publish_lag = "25h"
+# source = "AssetFeed, daily lean of posts about Bitcoin, 0 bearish to 100 bullish"
+# max_age = "4d"
+# refresh = "6h"
+# asset = "BTC"
+# fetch = { from = "http", url = "https://api.assetfeed.com/api/v2/get_chart_data?class=crypto&identifier=BTC&kind=index&days=7", rows = "data.series", ts = "date", ts_unit = "iso8601", value = "value", key_env = "ASSETFEED_API_KEY", key_header = "X-Api-Token" }
+# no threshold until you have drawn one from its history: shown, not counted
+
+# [[series]]
+# name = "assetfeed_eth_mentions"
+# file = "sentiment/assetfeed_eth_mentions.csv"
+# ts = "date"
+# ts_unit = "iso8601"
+# value = "value"
+# unit = "mentions per day"
+# publish_lag = "25h"
+# source = "AssetFeed, daily posts about Ethereum"
+# max_age = "4d"
+# refresh = "6h"
+# asset = "ETH"
+# fetch = { from = "http", url = "https://api.assetfeed.com/api/v2/get_chart_data?class=crypto&identifier=ETH&kind=mentions&days=7", rows = "data.series", ts = "date", ts_unit = "iso8601", value = "value", key_env = "ASSETFEED_API_KEY", key_header = "X-Api-Token" }
+
+# [[series]]
+# name = "assetfeed_eth_index"
+# file = "sentiment/assetfeed_eth_index.csv"
+# ts = "date"
+# ts_unit = "iso8601"
+# value = "value"
+# unit = "index"
+# publish_lag = "25h"
+# source = "AssetFeed, daily lean of posts about Ethereum, 0 bearish to 100 bullish"
+# max_age = "4d"
+# refresh = "6h"
+# asset = "ETH"
+# fetch = { from = "http", url = "https://api.assetfeed.com/api/v2/get_chart_data?class=crypto&identifier=ETH&kind=index&days=7", rows = "data.series", ts = "date", ts_unit = "iso8601", value = "value", key_env = "ASSETFEED_API_KEY", key_header = "X-Api-Token" }
+# no threshold until you have drawn one from its history: shown, not counted
