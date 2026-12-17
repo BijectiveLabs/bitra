@@ -37,9 +37,9 @@
 #   index      0 to 100, how far the day's posts lean bullish. A day with too few posts comes
 #              back as null, which is not a zero: the row is skipped and the day stays a gap.
 #   days       how much history one pull asks for. 7 is allowed for every key; a bigger number
-#              is refused (HTTP 403) when the key allows less. The depth a key allows, up to 365
-#              days, depends on the key, so check yours before raising it. A pull merges into the
-#              file, so history grows as the desk runs.
+#              is refused (HTTP 403) when the key allows less. Plan on 90 days at most, so this
+#              covers recent daily cycles, not a multi-year `tra arena` window. A pull merges into
+#              the file, so history grows as the desk runs.
 #   publish_lag the figure for day D counts the whole day (UTC), so it is knowable only after D
 #              ends. "25h" is the day plus an hour. A key whose data is delayed gets the figure
 #              later still; the file then simply holds it later.

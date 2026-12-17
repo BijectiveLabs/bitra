@@ -185,11 +185,12 @@ fetch = { from = "http", url = "https://api.assetfeed.com/api/v2/get_chart_data?
           key_env = "ASSETFEED_API_KEY", key_header = "X-Api-Token" }
 ```
 
-- **History depth depends on the key.** A key allows a fixed number of days, from 7 up to 365, and
-  a request for more is refused with HTTP 403 (the message names the limit). The example asks for
+- **Plan on 90 days of history at most.** What a key returns depends on the key: a free one reaches
+  7 days, others reach further, and a request for more than the key allows is refused with HTTP 403
+  (the message names the limit). Anything longer than 90 days is arranged with AssetFeed separately.
+  This covers recent daily cycles, not a multi-year `tra arena` window. The example asks for
   `days=7`, which any key allows. Raise `days` to the limit of your key to backfill once; later
-  pulls merge, so the file keeps what it already has. A desk reads recent daily cycles this way,
-  not a multi-year `tra arena` window, unless the key reaches back that far.
+  pulls merge, so the file keeps what it already has.
 - **A day is known after it ends.** The figure for day D (UTC) is final once D is over, so
   `publish_lag` is `25h`. A key whose data is delayed gets the figure later; the file then holds
   it later. `max_age = "4d"` leaves room for the longest normal wait plus a missed pull.
