@@ -6,6 +6,12 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Commented `[[series]]` examples in `examples/sources/sentiment.toml` for daily BTC and ETH
+  post counts and lean from a generic `http` fetch, and a short note in
+  `docs/opensource/sources.md`.
+
 ## [0.15.1] - 2026-12-06
 
 ### Fixed
