@@ -227,6 +227,14 @@ fetch = { from = "http", url = "https://api.your-news.example/posts/", rows = "r
           key_env = "NEWS_API_KEY", key_param = "auth_token" }
 ```
 
+For a JSON example with a bearer token, see the commented `alphai_crypto` block in
+`sources/news.toml`. Set `ALPHAI_API_KEY` in the environment and uncomment the entire block
+to fetch BTC and ETH headlines together. The [AlphAI brief](https://alphai.io/developers)
+ranks stories over the last 24 hours. Only the selected headlines in `events` enter the file.
+The timestamp records publication. Use the recorder's first observation for a historical replay.
+One refresh every 30 minutes uses up to 48 scheduled requests per day, excluding retries
+and manual runs. Check [usage terms](https://alphai.io/terms) before sharing any output.
+
 A headline is stored as one plain line: markup and entities resolved, control characters removed,
 at most 280 characters. A feed that declares a document type is refused, so no entity is ever
 expanded. Fetch only what the service's terms allow you to fetch.
