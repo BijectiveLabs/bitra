@@ -8,7 +8,7 @@
 #
 # To reproduce a run exactly, use `uv sync --locked --all-extras` rather than this file.
 
-markdown-it-py==4.2.0
+markdown-it-py==4.3.0
     # via rich
 mdurl==0.1.2
     # via markdown-it-py
@@ -24,5 +24,5 @@ rich==15.0.0
     # via bitra
 tzdata==2026.6 ; sys_platform == 'win32'
     # via bitra
-wcwidth==0.9.4
+wcwidth==0.9.5
     # via prompt-toolkit
