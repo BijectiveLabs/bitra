@@ -39,3 +39,21 @@
 # file = "news/reddit_cryptocurrency.csv"
 # source = "r/CryptoCurrency"
 # fetch = { from = "rss", url = "https://www.reddit.com/r/CryptoCurrency/top/.rss", params = { t = "day" } }
+
+# Optional BTC and ETH headlines. Set ALPHAI_API_KEY in the environment.
+# Uncomment the whole block, including [news.fetch].
+# [[news]]
+# name = "alphai_crypto"
+# file = "news/alphai_crypto.csv"
+# refresh = "30m"
+# [news.fetch]
+# from = "http"
+# url = "https://api.alphai.io/api/news/brief/"
+# params = { tickers = "BTC-USD,ETH-USD", hours = "24" }
+# rows = "events"
+# ts = "time_published"
+# text = "title"
+# source = "source_domain"
+# key_env = "ALPHAI_API_KEY"
+# key_header = "Authorization"
+# key_prefix = "Bearer "
